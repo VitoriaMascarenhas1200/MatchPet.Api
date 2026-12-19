@@ -24,3 +24,15 @@ public record PetDto(int Id, string Nome, string Especie, string Raca, string Po
 }
 
 public record MatchDto(PetDto Pet, string Status, DateTime DataMatch, string OngWhatsapp);
+
+public record AtualizarUsuarioDto(
+    [Required, StringLength(100, MinimumLength = 2)] string Nome,
+    [Required, EmailAddress, StringLength(150)] string Email);
+
+public record AlterarSenhaDto(
+    [Required] string SenhaAtual,
+    [Required, StringLength(72, MinimumLength = 8)] string NovaSenha);
+
+public record ConfirmarSenhaDto([Required] string Senha);
+
+public record AtualizarStatusDto([Required] string Status);

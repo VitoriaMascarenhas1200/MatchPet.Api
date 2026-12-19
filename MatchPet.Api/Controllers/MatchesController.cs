@@ -10,6 +10,8 @@ namespace MatchPet.Api.Controllers;
 [ApiController, Authorize, Route("api/matches")]
 public class MatchesController(AppDbContext db) : ControllerBase
 {
+    private static readonly string[] StatusValidos = ["aguardando_contato", "visita_agendada", "adocao_concluida"];
+
     // O usuário vem sempre do token, nunca do que o front enviar.
     private long UsuarioId => long.Parse(User.FindFirst("sub")!.Value);
 
@@ -25,13 +27,43 @@ public class MatchesController(AppDbContext db) : ControllerBase
     [HttpPost("{petId:int}")]
     public async Task<IActionResult> Registrar(int petId)
     {
-        if (!await db.Pets.AnyAsync(p => p.Id == petId)) return NotFound(new { message = "Pet não encontrado." });
         var id = UsuarioId;
+        if (!await db.Usuarios.AnyAsync(u => u.Id == id)) return Unauthorized();
+        if (!await db.Pets.AnyAsync(p => p.Id == petId)) return NotFound(new { message = "Pet não encontrado." });
         if (!await db.Matches.AnyAsync(m => m.UsuarioId == id && m.PetId == petId))
         {
             db.Matches.Add(new Match { UsuarioId = id, PetId = petId });
             await db.SaveChangesAsync();
         }
+        return NoContent();
+    }
+
+    // Atualiza o andamento do match: aguardando_contato, visita_agendada ou adocao_concluida.
+    [HttpPut("{petId:int}")]
+    public async Task<IActionResult> AtualizarStatus(int petId, AtualizarStatusDto dto)
+    {
+        if (!StatusValidos.Contains(dto.Status))
+            return BadRequest(new { message = $"Status inválido. Use: {string.Join(", ", StatusValidos)}." });
+
+        var id = UsuarioId;
+        var match = await db.Matches.FirstOrDefaultAsync(m => m.UsuarioId == id && m.PetId == petId);
+        if (match is null) return NotFound(new { message = "Match não encontrado." });
+
+        match.Status = dto.Status;
+        await db.SaveChangesAsync();
+        return NoContent();
+    }
+
+    // Desfaz o match com um pet.
+    [HttpDelete("{petId:int}")]
+    public async Task<IActionResult> Remover(int petId)
+    {
+        var id = UsuarioId;
+        var match = await db.Matches.FirstOrDefaultAsync(m => m.UsuarioId == id && m.PetId == petId);
+        if (match is null) return NotFound(new { message = "Match não encontrado." });
+
+        db.Matches.Remove(match);
+        await db.SaveChangesAsync();
         return NoContent();
     }
 }
