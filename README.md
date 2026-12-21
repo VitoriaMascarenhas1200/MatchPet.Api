@@ -3,8 +3,6 @@
 > ## Acesse o front-end
 > **Código do front-end:** [github.com/VitoriaMascarenhas1200/MatchPet](https://github.com/VitoriaMascarenhas1200/MatchPet)
 
-> **Plano gratuito do Render:** a API "dorme" após cerca de 15 minutos sem uso, e a primeira chamada depois disso pode levar cerca de 1 minuto. Aguarde e tente de novo.
-
 *Trabalho do Desafio Sprint 04 — Implantação e Documentação de Sistemas.*
 
 ## Problema que a aplicação resolve
