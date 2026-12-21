@@ -1,12 +1,7 @@
 # MatchPet — API REST
 
 > ## Acesse o front-end
-> **Site publicado:** [`PREENCHER` — clique para abrir o MatchPet](https://SEU-FRONT.onrender.com)
 > **Código do front-end:** [github.com/VitoriaMascarenhas1200/MatchPet](https://github.com/VitoriaMascarenhas1200/MatchPet)
-
-| API publicada | Swagger (testar os endpoints) |
-|---|---|
-| `PREENCHER` (ex.: https://matchpet-api.onrender.com) | `PREENCHER` /swagger |
 
 > **Plano gratuito do Render:** a API "dorme" após cerca de 15 minutos sem uso, e a primeira chamada depois disso pode levar cerca de 1 minuto. Aguarde e tente de novo.
 
@@ -28,7 +23,6 @@ O **MatchPet** aproxima as duas pontas: a pessoa encontra pets disponíveis em u
 | Autenticação e perfis | JWT Bearer, com perfis de usuário e administrador |
 | Senhas | BCrypt.Net-Next (hash com salt) |
 | Documentação | Swagger / Swashbuckle (com botão **Authorize** para o token) |
-| Deploy | Docker + Render |
 | Versionamento | Git e GitHub |
 | Front-end | Angular 20 (repositório separado, linkado no topo) |
 
@@ -57,7 +51,7 @@ Ajuste a conexão com o seu MySQL (servidor, porta, usuário e senha). As seçõ
 
 ```json
 "ConnectionStrings": {
-  "DefaultConnection": "Server=localhost;Port=3306;Database=matchpet;User=root;Password=SUA_SENHA;AllowPublicKeyRetrieval=True;"
+  "DefaultConnection": "Server=localhost;Port=3306;Database=matchpet;User=SEU_USUARIO;Password=SUA_SENHA;AllowPublicKeyRetrieval=True;"
 },
 "Jwt": {
   "Key": "chave-de-desenvolvimento-com-no-minimo-32-caracteres"
@@ -105,17 +99,6 @@ Quando o terminal mostrar `Now listening on: http://localhost:5024`, abra no nav
 **7. Rodar o front-end (opcional)**
 
 Siga o README do [repositório do front-end](https://github.com/VitoriaMascarenhas1200/MatchPet). Com a API em `localhost:5024`, o front em `http://localhost:4200` já se conecta.
-
-### Configuração em produção
-
-Cada valor do `appsettings.json` pode ser substituído por **variável de ambiente** (use `__` no lugar de `:`), que tem prioridade. No Render, defina:
-
-| Variável | Valor |
-|---|---|
-| `ConnectionStrings__DefaultConnection` | `Server=SERVIDOR;Port=3306;Database=BANCO;User=USUARIO;Password=SENHA;` |
-| `Jwt__Key` | texto aleatório com 32+ caracteres |
-| `Admin__Email` e `Admin__Senha` | e-mail e senha do administrador |
-| `Cors__Origins` | endereço do front publicado, sem barra no final |
 
 ## Endpoints
 
