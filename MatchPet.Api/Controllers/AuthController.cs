@@ -17,6 +17,8 @@ public class AuthController(AppDbContext db, TokenService tokens) : ControllerBa
             return BadRequest(new { message = "É necessário aceitar os Termos de Uso e a Política de Privacidade (LGPD)." });
 
         var email = dto.Email.Trim().ToLowerInvariant();
+        if (tokens.EhEmailAdmin(email))
+            return Conflict(new { message = "Este e-mail é reservado." });
         if (await db.Usuarios.AnyAsync(u => u.Email == email))
             return Conflict(new { message = "Já existe uma conta cadastrada com este e-mail." });
 
@@ -41,5 +43,5 @@ public class AuthController(AppDbContext db, TokenService tokens) : ControllerBa
     }
 
     private UsuarioDto Resposta(Usuario u) =>
-        new(u.Id, u.Nome, u.Email, u.AceitouTermos, u.AceitouLGPD, u.CriadoEm, tokens.Gerar(u));
+        new(u.Id, u.Nome, u.Email, u.AceitouTermos, u.AceitouLGPD, u.CriadoEm, tokens.Gerar(u), tokens.EhAdmin(u) ? "admin" : "usuario");
 }

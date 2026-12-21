@@ -26,9 +26,27 @@ public static class Seed
         string[] Temperamento, bool Vacinado, bool Castrado, string DataResgate);
 
     // Cria as tabelas (se o banco estiver vazio) e insere ONGs e pets na primeira execução.
-    public static async Task ExecutarAsync(AppDbContext db)
+    public static async Task ExecutarAsync(AppDbContext db, string? adminEmail = null, string? adminSenha = null)
     {
         await db.Database.EnsureCreatedAsync();
+
+        // Cria a conta de administrador (se configurada e ainda não existir).
+        if (!string.IsNullOrWhiteSpace(adminEmail) && !string.IsNullOrWhiteSpace(adminSenha))
+        {
+            var email = adminEmail.Trim().ToLowerInvariant();
+            if (!await db.Usuarios.AnyAsync(u => u.Email == email))
+            {
+                db.Usuarios.Add(new Usuario
+                {
+                    Nome = "Administrador",
+                    Email = email,
+                    SenhaHash = BCrypt.Net.BCrypt.HashPassword(adminSenha),
+                    AceitouTermos = true,
+                    AceitouLGPD = true
+                });
+                await db.SaveChangesAsync();
+            }
+        }
         if (await db.Pets.AnyAsync()) return;
 
         var json = await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "Data", "pets.json"));

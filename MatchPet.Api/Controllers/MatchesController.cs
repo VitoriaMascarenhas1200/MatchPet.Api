@@ -12,6 +12,8 @@ public class MatchesController(AppDbContext db) : ControllerBase
 {
     private static readonly string[] StatusValidos = ["aguardando_contato", "visita_agendada", "adocao_concluida"];
 
+    // Regra de negócio: cada usuário pode ter no máximo 3 matches ao mesmo tempo.
+    private const int LimiteMatches = 3;
     // O usuário vem sempre do token, nunca do que o front enviar.
     private long UsuarioId => long.Parse(User.FindFirst("sub")!.Value);
 
@@ -30,6 +32,13 @@ public class MatchesController(AppDbContext db) : ControllerBase
         var id = UsuarioId;
         if (!await db.Usuarios.AnyAsync(u => u.Id == id)) return Unauthorized();
         if (!await db.Pets.AnyAsync(p => p.Id == petId)) return NotFound(new { message = "Pet não encontrado." });
+        if (!await db.Matches.AnyAsync(m => m.UsuarioId == id && m.PetId == petId))
+        {
+            if (await db.Matches.CountAsync(m => m.UsuarioId == id) >= LimiteMatches)
+                return Conflict(new { message = $"Você já atingiu o limite de {LimiteMatches} matches. Desfaça um match para dar outro." });
+            db.Matches.Add(new Match { UsuarioId = id, PetId = petId });
+            await db.SaveChangesAsync();
+        }
         if (!await db.Matches.AnyAsync(m => m.UsuarioId == id && m.PetId == petId))
         {
             db.Matches.Add(new Match { UsuarioId = id, PetId = petId });

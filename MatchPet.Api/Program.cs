@@ -32,13 +32,16 @@ var segredo = builder.Configuration["Jwt:Key"];
 if (string.IsNullOrEmpty(segredo) || segredo.Length < 32)
     throw new InvalidOperationException("Configure Jwt:Key (variável Jwt__Key) com pelo menos 32 caracteres.");
 var chave = TokenService.CriarChave(segredo);
-builder.Services.AddSingleton(new TokenService(chave));
+builder.Services.AddSingleton(new TokenService(chave, builder.Configuration["Admin:Email"])); 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(o =>
 {
     o.MapInboundClaims = false;
     o.TokenValidationParameters = new TokenValidationParameters
     {
-        IssuerSigningKey = chave, ValidateIssuer = false, ValidateAudience = false
+        IssuerSigningKey = chave,
+        ValidateIssuer = false,
+        ValidateAudience = false,
+        RoleClaimType = "role"
     };
 });
 
@@ -75,7 +78,8 @@ app.MapControllers();
 
 using (var escopo = app.Services.CreateScope())
 {
-    await Seed.ExecutarAsync(escopo.ServiceProvider.GetRequiredService<AppDbContext>());
+    await Seed.ExecutarAsync(escopo.ServiceProvider.GetRequiredService<AppDbContext>(),
+    app.Configuration["Admin:Email"], app.Configuration["Admin:Senha"]);
 }
 
 app.Run();
